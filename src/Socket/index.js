@@ -3,6 +3,7 @@ import { DEFAULT_CONNECTION_CONFIG } from '../Defaults/index.js';
 import { prepareModernMessageContent } from '../Utils/modern-messages.js';
 import { makeNewsletterStatusFetcher, makeNewsletterStatusUpdatesFetcher, makeNewsletterStatusReactionSender, makeNewsletterStatusRevokeSender, makeNewsletterStatusSender } from '../Utils/newsletter-status.js';
 import { bindVoiceRecognition } from '../Utils/voice-recognition.js';
+import { bindBetaHelpers } from '../Utils/beta-helpers.js';
 import { makeCommunitiesSocket } from './communities.js';
 
 const makeWASocket = (config) => {
@@ -12,6 +13,7 @@ const makeWASocket = (config) => {
     };
     const sock = makeCommunitiesSocket(newConfig);
     bindVoiceRecognition(sock, newConfig);
+    bindBetaHelpers(sock);
     const sendMessage = sock.sendMessage.bind(sock);
     sock.sendMessage = (jid, content, options = {}) => sendMessage(jid, prepareModernMessageContent(content), options);
     sock.sendNewsletterStatus = makeNewsletterStatusSender(sock, newConfig);
