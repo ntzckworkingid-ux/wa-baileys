@@ -1,0 +1,124 @@
+{
+  "name": "@ntzckofficial/wa-baileys",
+  "type": "module",
+  "version": "2.3.1",
+  "description": "Combo fork of Elaina Baileys (RexxHayanasi, @rexxhayanasidev/elaina-baileys) and Baileys (WhiskeySockets), maintained by notZack. See NOTICE.md.",
+  "keywords": [
+    "baileys",
+    "bot",
+    "botwa",
+    "interactive-messages",
+    "js-whatsapp",
+    "multi-device",
+    "wabot",
+    "whatsapp",
+    "whatsapp-api",
+    "whatsapp-bot",
+    "whatsapp-chat",
+    "whatsapp-group",
+    "whatsapp-web",
+    "ntzckofficial"
+  ],
+  "license": "MIT",
+  "author": "ntzckofficial",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "files": [
+    "src/**/*",
+    "WAProto/**/*",
+    "index.cjs",
+    "index.d.ts",
+    "Example",
+    "LICENSE",
+    "NOTICE.md",
+    "EXPERIMENTAL.md",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "update:version": "node ./script/updatewa.js"
+  },
+  "dependencies": {
+    "@adiwajshing/keyed-db": "^0.2.4",
+    "@hapi/boom": "^9.1.3",
+    "@rexxhayanasidev/wangcap-id-bridge": "^1.0.1",
+    "async-mutex": "^0.5.0",
+    "fflate": "^0.8.2",
+    "libsignal": "^6.0.0",
+    "lru-cache": "^11.2.6",
+    "p-queue": "^9.1.0",
+    "pino": "^9.6.0",
+    "protobufjs": "^7.5.6",
+    "ws": "^8.19.0"
+  },
+  "peerDependencies": {
+    "@napi-rs/image": "~1.12.0",
+    "@nekodb/client": "*",
+    "audio-decode": "^2.2.3",
+    "better-sqlite3": "^11.0.0 || ^12.0.0 || ^13.0.0",
+    "fluent-ffmpeg": "*",
+    "ioredis": "^5.0.0",
+    "jimp": "^1.6.1",
+    "link-preview-js": "^3.0.0",
+    "mongodb": "^6.0.0",
+    "mysql2": "^3.0.0",
+    "pg": "^8.0.0",
+    "sharp": "^0.35.0",
+    "node-datachannel": ">=0.33.6"
+  },
+  "peerDependenciesMeta": {
+    "@napi-rs/image": {
+      "optional": true
+    },
+    "@nekodb/client": {
+      "optional": true
+    },
+    "audio-decode": {
+      "optional": true
+    },
+    "better-sqlite3": {
+      "optional": true
+    },
+    "fluent-ffmpeg": {
+      "optional": true
+    },
+    "ioredis": {
+      "optional": true
+    },
+    "jimp": {
+      "optional": true
+    },
+    "link-preview-js": {
+      "optional": true
+    },
+    "mongodb": {
+      "optional": true
+    },
+    "mysql2": {
+      "optional": true
+    },
+    "pg": {
+      "optional": true
+    },
+    "sharp": {
+      "optional": true
+    },
+    "node-datachannel": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./voip": {
+      "types": "./src/Voip/baileys-voip/dist/index.d.ts",
+      "default": "./src/Voip/baileys-voip/dist/index.js"
+    },
+    "./package.json": "./package.json"
+  }
+}
