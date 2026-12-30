@@ -3,15 +3,28 @@ import { isLidUser, isPnUser, jidNormalizedUser } from '../WABinary/index.js';
 
 const MAX_CACHE_ENTRIES = 10000;
 
+const normalizeResolvedLid = (val) => {
+    if (typeof val !== 'string' || !val.trim()) return null;
+    const withDomain = val.includes('@') ? val : `${val}@lid`;
+    const clean = jidNormalizedUser(withDomain);
+    return isLidUser(clean) ? clean : null;
+};
+
+const normalizeResolvedPn = (val) => {
+    if (typeof val !== 'string' || !val.trim()) return null;
+    const withDomain = val.includes('@') ? val : `${val}@s.whatsapp.net`;
+    const clean = jidNormalizedUser(withDomain);
+    return isPnUser(clean) ? clean : null;
+};
+
 export const bindBetaHelpers = (sock) => {
     const lidToPn = new Map();
     const pnToLid = new Map();
 
     const saveMapping = (lid, pn) => {
-        if (typeof lid !== 'string' || typeof pn !== 'string') return;
-        const cleanLid = jidNormalizedUser(lid);
-        const cleanPn = jidNormalizedUser(pn);
-        if (!isLidUser(cleanLid) || !isPnUser(cleanPn)) return;
+        const cleanLid = normalizeResolvedLid(lid);
+        const cleanPn = normalizeResolvedPn(pn);
+        if (!cleanLid || !cleanPn) return;
 
         if (lidToPn.size >= MAX_CACHE_ENTRIES && !lidToPn.has(cleanLid)) {
             const oldestLid = lidToPn.keys().next().value;
@@ -19,6 +32,11 @@ export const bindBetaHelpers = (sock) => {
             lidToPn.delete(oldestLid);
             if (oldestPn) pnToLid.delete(oldestPn);
         }
+
+        const prevPn = lidToPn.get(cleanLid);
+        if (prevPn && prevPn !== cleanPn) pnToLid.delete(prevPn);
+        const prevLid = pnToLid.get(cleanPn);
+        if (prevLid && prevLid !== cleanLid) lidToPn.delete(prevLid);
 
         lidToPn.set(cleanLid, cleanPn);
         pnToLid.set(cleanPn, cleanLid);
@@ -40,18 +58,54 @@ export const bindBetaHelpers = (sock) => {
         });
     }
 
-    sock.resolveLidToPn = (jid) => {
+    sock.resolveLidToPn = async (jid) => {
         if (typeof jid !== 'string' || !jid.trim()) return null;
         const clean = jidNormalizedUser(jid);
         if (isPnUser(clean)) return clean;
-        return lidToPn.get(clean) || null;
+        if (!isLidUser(clean)) return null;
+
+        const cached = lidToPn.get(clean);
+        if (cached) return cached;
+
+        const lidMapping = sock?.signalRepository?.lidMapping;
+        if (typeof lidMapping?.getPNForLID === 'function') {
+            try {
+                const rawPn = await lidMapping.getPNForLID(clean);
+                const resolvedPn = normalizeResolvedPn(rawPn);
+                if (resolvedPn) {
+                    saveMapping(clean, resolvedPn);
+                    return resolvedPn;
+                }
+            } catch {
+                return null;
+            }
+        }
+        return null;
     };
 
-    sock.resolvePnToLid = (jid) => {
+    sock.resolvePnToLid = async (jid) => {
         if (typeof jid !== 'string' || !jid.trim()) return null;
         const clean = jidNormalizedUser(jid);
         if (isLidUser(clean)) return clean;
-        return pnToLid.get(clean) || null;
+        if (!isPnUser(clean)) return null;
+
+        const cached = pnToLid.get(clean);
+        if (cached) return cached;
+
+        const lidMapping = sock?.signalRepository?.lidMapping;
+        if (typeof lidMapping?.getLIDForPN === 'function') {
+            try {
+                const rawLid = await lidMapping.getLIDForPN(clean);
+                const resolvedLid = normalizeResolvedLid(rawLid);
+                if (resolvedLid) {
+                    saveMapping(resolvedLid, clean);
+                    return resolvedLid;
+                }
+            } catch {
+                return null;
+            }
+        }
+        return null;
     };
 
     sock.resolveUsername = async (username) => {
@@ -60,7 +114,7 @@ export const bindBetaHelpers = (sock) => {
         }
         const clean = username
             .normalize('NFKC')
-            .replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\uFEFF]/g, '')
+            .replace(/[\u0000-\u001F\u007F]|\p{Cf}/gu, '')
             .replace(/^@+/, '')
             .trim();
 
